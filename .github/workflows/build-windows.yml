@@ -58,8 +58,9 @@ jobs:
           $fail = 0
           Get-ChildItem "dist/GORGE-Windows/VST3" -Directory -Filter *.vst3 | ForEach-Object {
             Write-Host "=== Validando $($_.Name) ==="
-            & ./pluginval/pluginval.exe --strictness-level 5 --skip-gui-tests --validate "$($_.FullName)"
-            if ($LASTEXITCODE -ne 0) { $fail = 1 }
+            $args = @('--strictness-level', '5', '--skip-gui-tests', '--validate', "`"$($_.FullName)`"")
+            $p = Start-Process -FilePath ./pluginval/pluginval.exe -ArgumentList $args -NoNewWindow -Wait -PassThru
+            if ($p.ExitCode -ne 0) { Write-Host "FALLO: $($_.Name)"; $fail = 1 } else { Write-Host "OK: $($_.Name)" }
           }
           exit $fail
 
